@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apex Finance Pro &mdash; Dashboard Avançado</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-layout">
+    <header class="navbar">
+      <div class="logo">
+        <div class="logo-icon"><i data-lucide="wallet"></i></div>
+        <span>Apex<strong>Finance</strong> <small class="pro-tag">PRO</small></span>
+      </div>
+      <div class="header-actions">
+        <div class="month-filter-container">
+          <input type="month" id="filtro-mes" class="input-month" title="Filtrar por Mês">
+        </div>
+
+        <button id="btn-theme-toggle" class="btn-icon-theme" title="Alternar Modo Claro/Escuro">
+          <i data-lucide="moon" id="theme-icon"></i>
+        </button>
+
+        <button id="btn-exportar" class="btn-secondary" title="Exportar para CSV">
+          <i data-lucide="download"></i> <span>Exportar CSV</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="dashboard-grid">
+      <div class="left-col">
+        <section class="card-container summary-card">
+          <div class="summary-box income">
+            <span>Receitas</span>
+            <h2 id="total-entradas">R$ 0,00</h2>
+          </div>
+          <div class="summary-box expense">
+            <span>Despesas</span>
+            <h2 id="total-saidas">R$ 0,00</h2>
+          </div>
+          <div class="summary-box balance">
+            <span>Saldo Consolidado</span>
+            <h2 id="saldo-final">R$ 0,00</h2>
+          </div>
+        </section>
+
+        <section class="card-container budget-card">
+          <div class="card-title">
+            <h3>Orçamento Mensal</h3>
+            <span id="budget-info"><strong id="budget-spent">R$ 0,00</strong> / <span id="budget-limit-label">R$ 3.000,00</span></span>
+          </div>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="progress-bar-fill"></div>
+          </div>
+          <p id="budget-status-text" class="budget-status">Acompanha os teus limites com inteligência.</p>
+        </section>
+
+        <section class="card-container form-card">
+          <div class="card-title">
+            <h3>Nova Transação</h3>
+            <p>Regista entradas ou saídas em tempo real</p>
+          </div>
+
+          <form id="form-transacao">
+            <div class="input-group">
+              <label for="descricao">Descrição</label>
+              <input type="text" id="descricao" placeholder="Ex: Salário, Supermercado..." required autocomplete="off" />
+            </div>
+
+            <div class="form-row">
+              <div class="input-group">
+                <label for="valor">Valor (R$)</label>
+                <input type="text" id="valor" placeholder="R$ 0,00" required autocomplete="off" />
+              </div>
+
+              <div class="input-group">
+                <label for="tipo">Tipo</label>
+                <select id="tipo">
+                  <option value="despesa">Despesa</option>
+                  <option value="receita">Receita</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="input-group">
+              <label for="categoria">Categoria</label>
+              <select id="categoria">
+                <option value="Alimentação">Alimentação</option>
+                <option value="Moradia">Moradia</option>
+                <option value="Transporte">Transporte</option>
+                <option value="Lazer">Lazer</option>
+                <option value="Salário">Salário</option>
+                <option value="Investimentos">Investimentos</option>
+                <option value="Outros">Outros</option>
+              </select>
+            </div>
+
+            <button type="submit" id="btn-salvar" class="btn-primary">
+              <span>Salvar Transação</span>
+              <i data-lucide="plus-circle"></i>
+            </button>
+          </form>
+        </section>
+
+        <section class="card-container chart-card">
+          <div class="card-title">
+            <h3>Evolução Temporal</h3>
+            <p>Fluxo de transações ao longo dos dias</p>
+          </div>
+          <div class="canvas-wrapper-sm">
+            <canvas id="chart-temporal"></canvas>
+          </div>
+        </section>
+      </div>
+
+      <div class="right-col">
+        <section class="card-container chart-card">
+          <div class="card-title">
+            <h3>Gastos por Categoria</h3>
+            <p>Distribuição visual das despesas</p>
+          </div>
+          <div class="canvas-wrapper">
+            <canvas id="chart-categorias"></canvas>
+          </div>
+        </section>
+
+        <section class="card-container history-card">
+          <div class="card-title flex-between">
+            <div>
+              <h3>Histórico de Atividades</h3>
+              <p>Gestão de registos em tempo real</p>
+            </div>
+            <span class="badge" id="badge-count">0 itens</span>
+          </div>
+
+          <div class="filters-container">
+            <button class="filter-btn active" data-filter="todos">Todos</button>
+            <button class="filter-btn" data-filter="receita">Receitas</button>
+            <button class="filter-btn" data-filter="despesa">Despesas</button>
+          </div>
+
+          <div class="transactions-wrapper">
+            <ul id="lista-transacoes"></ul>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div vw class="enabled">
+    <div vw-access-button class="active"></div>
+    <div vw-plugin-wrapper>
+      <div class="vw-plugin-top-wrapper"></div>
+    </div>
+  </div>
+  <script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
+  <script>
+    new window.VLibras.Widget('https://vlibras.gov.br/app');
+  </script>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
